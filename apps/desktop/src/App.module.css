@@ -1,0 +1,354 @@
+.appShell {
+  background: var(--surface);
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  height: 100vh;
+  min-width: 760px;
+  overflow: hidden;
+}
+
+.sidebar {
+  background: var(--sidebar-surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sidebarHeader {
+  border-bottom: 1px solid var(--border);
+  padding: 1rem;
+}
+
+.rootSummary {
+  min-width: 0;
+}
+
+.rootName,
+.rootPath {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rootName {
+  color: var(--text-strong);
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.rootPath {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  margin-top: 0.2rem;
+}
+
+.folderButton {
+  background: var(--button-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  margin-top: 0.85rem;
+  padding: 0.42rem 0.7rem;
+}
+
+.folderButton:hover {
+  background: var(--button-hover);
+}
+
+.folderButton:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.folderError {
+  color: var(--error);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  margin: 0.65rem 0 0;
+}
+
+.folderButton:focus-visible,
+.treeButton:focus-visible,
+.modeButton:focus-visible,
+.saveButton:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.fileNavigation {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-block: 0.5rem;
+}
+
+.treeRoot,
+.treeGroup {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.treeButton {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 0.84rem;
+  gap: 0.42rem;
+  min-height: 2rem;
+  padding-bottom: 0.28rem;
+  padding-right: 0.65rem;
+  padding-top: 0.28rem;
+  text-align: left;
+  width: 100%;
+}
+
+.treeButton:hover {
+  background: var(--selection-hover);
+}
+
+.treeButton[aria-current="page"] {
+  background: var(--selection);
+  color: var(--selection-text);
+  font-weight: 600;
+}
+
+.disclosure,
+.fileMarker {
+  flex: 0 0 0.9rem;
+  text-align: center;
+}
+
+.disclosure {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.fileMarker {
+  border: 1px solid currentColor;
+  font-family: "Cascadia Mono", "Consolas", monospace;
+  font-size: 0.58rem;
+  line-height: 0.82rem;
+}
+
+.entryName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.treeStatus,
+.treeError,
+.nestedStatus,
+.nestedError {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.treeStatus,
+.treeError {
+  margin: 0;
+  padding: 0.75rem 1rem;
+}
+
+.nestedStatus,
+.nestedError {
+  padding: 0.35rem 1rem 0.45rem 2.1rem;
+}
+
+.treeError,
+.nestedError {
+  color: var(--error);
+}
+
+.documentArea {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+  flex-direction: column;
+}
+
+.documentBar {
+  align-items: center;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  flex: 0 0 3rem;
+  gap: 1rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: 0.45rem 1rem;
+}
+
+.modeSwitch {
+  display: flex;
+}
+
+.modeButton,
+.saveButton {
+  background: var(--button-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  min-height: 1.9rem;
+  padding: 0.25rem 0.65rem;
+}
+
+.modeButton:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.modeButton:last-child {
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.modeButton[aria-pressed="true"] {
+  background: var(--selection);
+  color: var(--selection-text);
+  font-weight: 650;
+}
+
+.modeButton:hover,
+.saveButton:hover:not(:disabled) {
+  background: var(--button-hover);
+}
+
+.documentName {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saveButton {
+  border-radius: 4px;
+  min-width: 4rem;
+}
+
+.saveButton:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.saveError {
+  background: #fff4f2;
+  border-bottom: 1px solid #f2c4bd;
+  color: var(--error);
+  flex: 0 0 auto;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  padding: 0.6rem 1rem;
+}
+
+.readerPane {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  padding: 3rem clamp(2rem, 6vw, 6rem) 5rem;
+}
+
+.sourceEditor {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sourcePane {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.sourcePane[hidden],
+.readerPane[hidden] {
+  display: none;
+}
+
+.sourceEditor :global(.cm-editor) {
+  background: var(--surface);
+  color: var(--text);
+  font-family: "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+  font-size: 14px;
+  height: 100%;
+}
+
+.sourceEditor :global(.cm-scroller) {
+  line-height: 1.65;
+  overflow: auto;
+}
+
+.sourceEditor :global(.cm-content) {
+  caret-color: var(--text-strong);
+  padding: 2rem max(2rem, calc((100% - 860px) / 2));
+}
+
+.sourceEditor :global(.cm-gutters) {
+  background: var(--sidebar-surface);
+  border-right: 1px solid var(--border);
+  color: #8c959f;
+}
+
+.sourceEditor :global(.cm-activeLine),
+.sourceEditor :global(.cm-activeLineGutter) {
+  background: #f4f6f8;
+}
+
+.sourceEditor :global(.cm-focused) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.sourceEditor :global(.cm-selectionBackground),
+.sourceEditor :global(.cm-focused .cm-selectionBackground) {
+  background: #c8def5;
+}
+
+.readerStatus,
+.readerError {
+  margin: 0;
+}
+
+.readerStatus {
+  color: var(--text-muted);
+}
+
+.readerError {
+  color: var(--error);
+}
+
+.emptyReader {
+  color: var(--text-muted);
+  margin: 18vh auto 0;
+  max-width: 36rem;
+  text-align: center;
+}
+
+.emptyReader h1 {
+  color: var(--text-strong);
+  font-size: 1.55rem;
+  font-weight: 650;
+  margin: 0 0 0.65rem;
+}
+
+.emptyReader p {
+  line-height: 1.65;
+  margin: 0;
+}

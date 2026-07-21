@@ -1,0 +1,230 @@
+#markdown-reader-overlay {
+  all: initial;
+  background: #ffffff;
+  color: #24292f;
+  color-scheme: light;
+  display: block;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  height: 100vh;
+  inset: 0;
+  line-height: 1.7;
+  overflow: auto;
+  position: fixed;
+  text-rendering: optimizeLegibility;
+  width: 100vw;
+  z-index: 2147483647;
+}
+
+#markdown-reader-overlay *,
+#markdown-reader-overlay *::before,
+#markdown-reader-overlay *::after {
+  box-sizing: border-box;
+}
+
+#markdown-reader-overlay .markdown-reader-toolbar {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid #d8dee4;
+  display: flex;
+  height: 48px;
+  justify-content: space-between;
+  padding: 0 18px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+#markdown-reader-overlay .markdown-reader-title {
+  color: #57606a;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+#markdown-reader-overlay .markdown-reader-close {
+  appearance: none;
+  background: #ffffff;
+  border: 1px solid #afb8c1;
+  border-radius: 4px;
+  color: #24292f;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  min-height: 30px;
+  padding: 0 12px;
+}
+
+#markdown-reader-overlay .markdown-reader-close:hover {
+  background: #f0f2f4;
+}
+
+#markdown-reader-overlay .markdown-reader-close:focus-visible,
+#markdown-reader-overlay .markdown-reader-article a:focus-visible {
+  outline: 2px solid #0969da;
+  outline-offset: 2px;
+}
+
+#markdown-reader-overlay .markdown-reader-article {
+  background: transparent;
+  color: #24292f;
+  display: block;
+  font-family: ui-serif, Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.75;
+  margin: 0 auto;
+  max-width: 860px;
+  padding: 52px 48px 96px;
+  width: 100%;
+}
+
+#markdown-reader-overlay .markdown-reader-article > :first-child {
+  margin-top: 0;
+}
+
+#markdown-reader-overlay .markdown-reader-article > :last-child {
+  margin-bottom: 0;
+}
+
+#markdown-reader-overlay .markdown-reader-article h1,
+#markdown-reader-overlay .markdown-reader-article h2,
+#markdown-reader-overlay .markdown-reader-article h3,
+#markdown-reader-overlay .markdown-reader-article h4,
+#markdown-reader-overlay .markdown-reader-article h5,
+#markdown-reader-overlay .markdown-reader-article h6 {
+  border: 0;
+  color: #1f2328;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 650;
+  line-height: 1.28;
+  padding: 0;
+}
+
+#markdown-reader-overlay .markdown-reader-article h1 {
+  font-size: 2.05rem;
+  margin: 0 0 1.75rem;
+}
+
+#markdown-reader-overlay .markdown-reader-article h2 {
+  border-top: 1px solid #d8dee4;
+  font-size: 1.5rem;
+  margin: 3rem 0 1rem;
+  padding-top: 1.6rem;
+}
+
+#markdown-reader-overlay .markdown-reader-article h3 {
+  font-size: 1.2rem;
+  margin: 2.3rem 0 0.8rem;
+}
+
+#markdown-reader-overlay .markdown-reader-article h4,
+#markdown-reader-overlay .markdown-reader-article h5,
+#markdown-reader-overlay .markdown-reader-article h6 {
+  font-size: 1rem;
+  margin: 1.9rem 0 0.7rem;
+}
+
+#markdown-reader-overlay .markdown-reader-article p,
+#markdown-reader-overlay .markdown-reader-article ul,
+#markdown-reader-overlay .markdown-reader-article ol,
+#markdown-reader-overlay .markdown-reader-article blockquote,
+#markdown-reader-overlay .markdown-reader-article pre,
+#markdown-reader-overlay .markdown-reader-article table {
+  margin-bottom: 1.15rem;
+  margin-top: 0;
+}
+
+#markdown-reader-overlay .markdown-reader-article ul,
+#markdown-reader-overlay .markdown-reader-article ol {
+  padding-left: 1.7rem;
+}
+
+#markdown-reader-overlay .markdown-reader-article li + li {
+  margin-top: 0.3rem;
+}
+
+#markdown-reader-overlay .markdown-reader-article a {
+  color: #0969da;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+}
+
+#markdown-reader-overlay .markdown-reader-article blockquote {
+  border-left: 3px solid #afb8c1;
+  color: #57606a;
+  padding: 0.1rem 0 0.1rem 1.1rem;
+}
+
+#markdown-reader-overlay .markdown-reader-article code,
+#markdown-reader-overlay .markdown-reader-article pre {
+  font-family: "Cascadia Mono", Consolas, monospace;
+}
+
+#markdown-reader-overlay .markdown-reader-article :not(pre) > code {
+  background: #f1f3f5;
+  border-radius: 3px;
+  font-size: 0.88em;
+  padding: 0.12em 0.32em;
+}
+
+#markdown-reader-overlay .markdown-reader-article pre {
+  background: #f6f8fa;
+  border: 1px solid #d8dee4;
+  border-radius: 5px;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow: auto;
+  padding: 1rem 1.1rem;
+}
+
+#markdown-reader-overlay .markdown-reader-article pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+#markdown-reader-overlay .markdown-reader-article table {
+  border-collapse: collapse;
+  display: block;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  overflow-x: auto;
+  width: max-content;
+  max-width: 100%;
+}
+
+#markdown-reader-overlay .markdown-reader-article th,
+#markdown-reader-overlay .markdown-reader-article td {
+  border: 1px solid #d8dee4;
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+}
+
+#markdown-reader-overlay .markdown-reader-article th {
+  background: #f6f8fa;
+  font-weight: 650;
+}
+
+#markdown-reader-overlay .markdown-reader-article img {
+  height: auto;
+  max-width: 100%;
+}
+
+#markdown-reader-overlay .markdown-reader-article hr {
+  border: 0;
+  border-top: 1px solid #d8dee4;
+  margin: 2.4rem 0;
+}
+
+@media (max-width: 700px) {
+  #markdown-reader-overlay .markdown-reader-article {
+    font-size: 16px;
+    padding: 36px 22px 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #markdown-reader-overlay {
+    scroll-behavior: auto;
+  }
+}

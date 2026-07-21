@@ -1,0 +1,22 @@
+{
+  "name": "markdown-reader",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@11.16.0",
+  "engines": {
+    "node": "24.18.0",
+    "npm": "11.16.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run tauri:dev --workspace @markdown-reader/desktop",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build:apps": "npm run build --workspaces --if-present",
+    "build": "npm run typecheck && npm run test && npm run build:apps",
+    "tauri:build": "npm run tauri:build --workspace @markdown-reader/desktop"
+  }
+}

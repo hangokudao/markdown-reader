@@ -1,0 +1,23 @@
+[package]
+name = "markdown-reader-desktop"
+version = "0.1.0"
+description = "A local read-first Markdown reader and editor for Windows"
+authors = ["Markdown Reader contributors"]
+edition = "2021"
+rust-version = "1.97.1"
+
+[lib]
+name = "markdown_reader_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "=2.6.3", features = [] }
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+sha2 = "=0.10.9"
+tauri = { version = "=2.11.5", features = [] }
+tauri-plugin-dialog = "=2.7.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.61.2", features = ["Win32_Storage_FileSystem"] }

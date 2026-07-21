@@ -1,0 +1,10 @@
+node_modules/
+dist/
+target/
+*.log
+.DS_Store
+.vscode/
+.tools/
+.oracle-inbox/
+apps/desktop/src-tauri/gen/
+artifacts/

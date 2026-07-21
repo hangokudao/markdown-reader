@@ -1,0 +1,59 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --surface: #ffffff;
+  --sidebar-surface: #f7f8fa;
+  --border: #d8dee4;
+  --border-strong: #afb8c1;
+  --text: #24292f;
+  --text-strong: #1f2328;
+  --text-muted: #57606a;
+  --button-surface: #ffffff;
+  --button-hover: #f0f2f4;
+  --selection-hover: #eceff2;
+  --selection: #dce9f8;
+  --selection-text: #17365d;
+  --focus: #0969da;
+  --error: #b42318;
+
+  --reader-text: var(--text);
+  --reader-heading: var(--text-strong);
+  --reader-muted: var(--text-muted);
+  --reader-border: var(--border);
+  --reader-border-strong: var(--border-strong);
+  --reader-code-background: #f1f3f5;
+  --reader-pre-background: #f6f8fa;
+  --reader-table-heading: #f6f8fa;
+  --reader-link: #0969da;
+  --reader-focus: var(--focus);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--surface);
+  color: var(--text);
+  min-width: 760px;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+::selection {
+  background: #b9d7f8;
+}
+
