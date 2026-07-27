@@ -2,50 +2,63 @@
 
 [English](README.en.md) | 한국어
 
-개발자가 로컬의 긴 README와 기술 문서를 편안하게 읽고, 필요할 때만 원문을 수정하는 개인용 도구입니다. 현재 작업명과 아이콘은 임시이며, 계정·서버·클라우드 동기화 없이 동작합니다.
+[![Windows용 다운로드](https://img.shields.io/badge/Windows용_다운로드-Portable_EXE-2563EB?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/hangokudao/markdown-reader/releases/latest/download/Markdown-Reader-Windows-x64.exe)
 
-## 제공 화면
+로컬 Markdown 문서를 편안하게 읽고, 필요할 때만 수정하는 Windows 앱입니다. 계정, 서버, 클라우드 동기화가 필요하지 않습니다.
 
-### Windows 앱
+> Windows 10/11 x64 · 설치 없는 단일 EXE · 현재 미서명 프리뷰
 
-- 폴더를 열어 `.md`와 `.markdown` 파일만 탐색
-- 폴더 선택과 파일 경계 검증은 Windows 앱 내부에서 처리하며 웹 화면은 임의의 절대 경로를 넘길 수 없음
-- 읽기 중심의 보기(View) 모드와 명시적인 편집(Edit) 모드
-- 편집 모드에서 제목, 굵게, 기울임, 글머리 목록, 번호 목록, 인용 서식 버튼 제공
+![Windows에서 실행 중인 Markdown Reader](docs/images/markdown-reader-windows.png)
+
+## 바로 사용하기
+
+1. 위의 **Windows용 다운로드** 버튼을 누릅니다.
+2. 받은 `Markdown-Reader-Windows-x64.exe`를 실행합니다.
+3. **폴더 선택**으로 Markdown 파일이 있는 폴더를 열고 문서를 선택합니다.
+
+설치 과정은 없습니다. Windows SmartScreen이 표시되면 파일의 출처가 이 저장소의 Releases인지 확인한 뒤 **추가 정보 → 실행**을 선택할 수 있습니다.
+
+## 주요 기능
+
+- 선택한 폴더의 `.md`와 `.markdown` 파일 탐색
+- 읽기 중심의 **보기** 모드와 명시적인 **편집** 모드
+- 제목, 굵게, 기울임, 글머리 목록, 번호 목록, 인용처럼 용도를 바로 알 수 있는 서식 버튼
 - 저장 버튼 또는 `Ctrl+S`로만 저장하며 자동 저장하지 않음
-- 외부 프로그램이 파일을 바꾼 경우 덮어쓰지 않고 충돌을 알림
-- CRLF/LF/CR 줄바꿈은 그대로 보존하고, 여러 형식이 섞인 문서는 조용한 변형을 막기 위해 읽기 전용으로 표시
-- 저장하지 않은 내용이 있을 때 파일·폴더 이동과 창 닫기를 확인
-- 심볼릭 링크와 Windows 재파싱 지점을 파일 경계에서 차단
+- 외부 프로그램이 파일을 바꾼 경우 덮어쓰지 않고 충돌 알림
+- CRLF/LF/CR 줄바꿈 보존
+- 저장하지 않은 내용이 있을 때 파일·폴더 이동과 창 닫기 전 확인
 
-### Chrome 확장 프로그램
+## 개인정보와 안전
 
-- GitHub 저장소 README와 렌더링된 Markdown 페이지에서만 동작
-- 확장 아이콘을 눌러 차분한 전체 화면 Reader를 열고, 다시 누르거나 `Esc`/닫기 버튼으로 종료
-- GitHub가 렌더링한 문서에서 허용된 읽기 요소만 현재 페이지 안에 다시 구성하며 별도 네트워크 API나 데이터 수집을 사용하지 않음
-- 권한은 `activeTab`과 `scripting`만 사용하고 영구 호스트 권한은 사용하지 않음
+- 문서는 사용자의 컴퓨터에서만 읽고 저장합니다.
+- 회원가입, 분석 도구, 광고, 별도 네트워크 API가 없습니다.
+- 선택한 폴더 밖의 파일과 심볼릭 링크·Windows 재파싱 지점을 차단합니다.
 
-## 개발 환경
+## 현재 제한
 
-- Windows 10/11
-- 프로젝트 루트: `C:\Users\myhan\source\markdown-reader`
-- 프로젝트 전용 Node.js 24.18.0과 npm 11.16.0: `.tools\node-v24.18.0-win-x64`
-- Rust 1.97.1 stable MSVC, Visual Studio Build Tools 2022, WebView2 Runtime
+- 코드 서명이 없어 Windows SmartScreen 경고가 표시될 수 있습니다.
+- Microsoft Edge WebView2 Runtime이 필요합니다. Windows 10/11에는 일반적으로 이미 설치되어 있습니다.
+- `.md` 파일을 더블클릭해 바로 여는 파일 연결은 아직 지원하지 않습니다. 앱을 먼저 실행한 뒤 폴더를 선택해야 합니다.
+- 자동 업데이트, 탭, 작업공간 검색, 라이브 프리뷰, 파일 감시, Markdown 안의 로컬 이미지 로딩은 지원하지 않습니다.
 
-Docker와 PC 전역 Node 설치는 사용하지 않습니다. 스크립트가 저장소 안의 Node와 사용자 Rust 도구체인을 선택하므로 다른 Node 프로젝트와 버전이 섞이지 않습니다.
+GitHub가 자동으로 제공하는 **Source code (zip)**은 개발자용 소스이며 실행 파일이 아닙니다. 일반 사용자는 위의 EXE를 받으세요.
 
-## 설치
+## Chrome 확장 프로그램
 
-프로젝트 루트의 PowerShell에서 lockfile 그대로 설치합니다.
+Chrome 확장 프로그램은 아직 일반 사용자용으로 배포하지 않습니다. 웹스토어 준비 전까지 저장소를 직접 빌드하는 개발자용 프리뷰로만 유지합니다.
+
+## 개발
+
+Windows 10/11, Rust stable MSVC, Visual Studio Build Tools 2022, WebView2 Runtime이 필요합니다. 프로젝트 스크립트는 저장소의 `.tools\node-v24.18.0-win-x64`에 있는 Node.js 24.18.0과 npm 11.16.0을 사용합니다.
+
+`.tools` 폴더는 Git에 포함되지 않습니다. 처음 빌드할 때는 Windows x64용 Node.js 24.18.0 배포본을 직접 준비해 `.tools\node-v24.18.0-win-x64\node.exe`가 존재하도록 해야 합니다. 현재는 개발 도구를 자동으로 준비하는 부트스트랩을 제공하지 않습니다.
+
+프로젝트 루트의 PowerShell에서 다음 명령을 실행합니다.
 
 ```powershell
 & .\.tools\node-v24.18.0-win-x64\node.exe `
   .\.tools\node-v24.18.0-win-x64\node_modules\npm\bin\npm-cli.js ci
-```
 
-## 실행·검증·패키징
-
-```powershell
 .\scripts\dev.ps1
 .\scripts\test.ps1
 .\scripts\build.ps1
@@ -53,22 +66,11 @@ Docker와 PC 전역 Node 설치는 사용하지 않습니다. 스크립트가 �
 ```
 
 - [`dev.ps1`](scripts/dev.ps1): Windows Tauri 개발 앱 실행
-- [`test.ps1`](scripts/test.ps1): 전체 TypeScript typecheck, DOM/상태 테스트, Rust 단위 테스트
-- [`build.ps1`](scripts/build.ps1): 두 앱의 프로덕션 프런트엔드 빌드와 Windows release 실행 파일 생성
-- [`package.ps1`](scripts/package.ps1): 빌드·테스트 후 `artifacts`에 Windows portable 실행 파일과 Chrome Web Store용 ZIP 생성
+- [`test.ps1`](scripts/test.ps1): TypeScript typecheck, DOM/상태 테스트, Rust 단위 테스트
+- [`build.ps1`](scripts/build.ps1): 두 앱의 프로덕션 프런트엔드와 Windows release 실행 파일 생성
+- [`package.ps1`](scripts/package.ps1): 전체 검증 후 `artifacts\Markdown-Reader-Windows-x64.exe`와 개발자용 Chrome ZIP 생성
+- [`PRODUCT_HEALTH.md`](PRODUCT_HEALTH.md): 현재 릴리스 상태와 검증 기록
 
-생성되는 파일은 `artifacts\markdown-reader-windows-0.1.0.exe`와 `artifacts\markdown-reader-chrome-0.1.0.zip`입니다.
+## 라이선스
 
-## Chrome에서 로컬 확인
-
-1. `chrome://extensions`를 연다.
-2. **개발자 모드**를 켠다.
-3. **압축해제된 확장 프로그램을 로드합니다**를 누른다.
-4. `C:\Users\myhan\source\markdown-reader\apps\extension\dist` 폴더를 선택한다.
-5. GitHub 저장소 README 또는 `.md`/`.markdown` 문서에서 툴바의 Markdown Reader 아이콘을 누른다.
-
-Chrome 웹스토어에 실제 게시하려면 별도의 게시자 계정, 최종 제품명·아이콘, 스토어 설명과 스크린샷, 개인정보 처리 관련 고지가 필요합니다. 게시 자체는 이 저장소 빌드와 분리된 외부 작업입니다.
-
-## 현재 의도적으로 제외한 기능
-
-회원가입, 서버, 클라우드 동기화, 공유 링크, 모바일, 탭, 작업공간 검색, 자동 저장, 라이브 프리뷰, 파일 감시, Markdown 안의 로컬 이미지 로딩은 포함하지 않습니다.
+[MIT License](LICENSE)

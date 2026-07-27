@@ -2,58 +2,63 @@
 
 English | [한국어](README.md)
 
-A local, read-first tool for developers who want to read long README files and technical documents comfortably, while editing the source only when needed. The current product name and icon are temporary. The app works without accounts, servers, or cloud sync.
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-Portable_EXE-2563EB?style=for-the-badge&logo=windows11&logoColor=white)](https://github.com/hangokudao/markdown-reader/releases/latest/download/Markdown-Reader-Windows-x64.exe)
 
-## What it includes
+A Windows app for reading local Markdown documents comfortably and editing them only when needed. It requires no account, server, or cloud sync.
 
-### Windows app
+> Windows 10/11 x64 · Single portable EXE · Currently an unsigned preview
 
-- Browse only `.md` and `.markdown` files in a selected folder
-- Validate folder selection and file boundaries inside the Windows app so the web interface cannot pass arbitrary absolute paths
-- Switch explicitly between a read-first View mode and an Edit mode
-- Use Heading, Bold, Italic, Bulleted list, Numbered list, and Quote formatting buttons in Edit mode
+![Markdown Reader running on Windows](docs/images/markdown-reader-windows.png)
+
+## Get started
+
+1. Click **Download for Windows** above.
+2. Run the downloaded `Markdown-Reader-Windows-x64.exe`.
+3. Choose **Select folder**, open a folder containing Markdown files, and select a document.
+
+There is no installation step. If Windows SmartScreen appears, confirm that the file came from this repository's Releases page, then choose **More info → Run anyway** if you want to continue.
+
+## Features
+
+- Browse `.md` and `.markdown` files in a selected folder
+- Switch explicitly between a read-first **View** mode and an **Edit** mode
+- Use clearly named formatting buttons for Heading, Bold, Italic, Bulleted list, Numbered list, and Quote
 - Save only with the Save button or `Ctrl+S`; there is no automatic saving
 - Detect changes made by another program instead of silently overwriting them
-- Preserve CRLF, LF, and CR line endings; documents with mixed line endings are opened as read-only to prevent silent changes
+- Preserve CRLF, LF, and CR line endings
 - Confirm before switching files or folders, or closing the window, when edits have not been saved
-- Block symbolic links and Windows reparse points at the file boundary
 
-### Chrome extension
+## Privacy and safety
 
-- Run only on GitHub repository README files and rendered Markdown pages
-- Open a calm, full-screen Reader by clicking the extension icon; click it again, press `Esc`, or use the close button to exit
-- Reconstruct only allowed reading elements from GitHub-rendered documents on the current page
-- Make no separate network API calls and collect no data
-- Request only the `activeTab` and `scripting` permissions, with no persistent host permissions
+- Documents are read and saved only on your computer.
+- There are no accounts, analytics, ads, or separate network API calls.
+- The app blocks files outside the selected folder, symbolic links, and Windows reparse points.
 
-## Current availability
+## Current limitations
 
-There is no downloadable GitHub Release yet. The packaging script can produce a portable Windows executable locally, but a fresh clone still requires the development toolchain described below.
+- The app is not code-signed, so Windows SmartScreen may show a warning.
+- Microsoft Edge WebView2 Runtime is required. It is normally already installed on Windows 10 and 11.
+- `.md` file association is not supported yet. Open the app first and select a folder.
+- Automatic updates, tabs, workspace search, live preview, file watching, and local images in Markdown are not supported.
 
-## Development requirements
+GitHub's automatically generated **Source code (zip)** is for developers and is not a runnable app. Regular users should download the EXE above.
 
-- Windows 10 or 11
-- Node.js 24.18.0 and npm 11.16.0 under `.tools\node-v24.18.0-win-x64`
-- Rust 1.97.1 stable MSVC
-- Visual Studio Build Tools 2022
-- Microsoft Edge WebView2 Runtime
+## Chrome extension
 
-The repository does not use Docker or a system-wide Node installation. Its PowerShell scripts select the project-local Node distribution and the user's Rust toolchain to avoid mixing versions with other Node projects.
+The Chrome extension is not distributed to regular users yet. Until its Web Store release is ready, it remains a developer preview that must be built from this repository.
 
-The `.tools` directory is not committed to Git, so a fresh clone does not yet provide a one-command toolchain bootstrap.
+## Development
 
-## Install dependencies
+Development requires Windows 10 or 11, Rust stable MSVC, Visual Studio Build Tools 2022, and WebView2 Runtime. The project scripts use Node.js 24.18.0 and npm 11.16.0 from `.tools\node-v24.18.0-win-x64`.
 
-Run the following command in PowerShell from the repository root:
+The `.tools` directory is not committed to Git. Before the first build, provide the Windows x64 Node.js 24.18.0 distribution so that `.tools\node-v24.18.0-win-x64\node.exe` exists. The repository does not currently provide an automatic toolchain bootstrap.
+
+Run the following commands in PowerShell from the repository root:
 
 ```powershell
 & .\.tools\node-v24.18.0-win-x64\node.exe `
   .\.tools\node-v24.18.0-win-x64\node_modules\npm\bin\npm-cli.js ci
-```
 
-## Run, test, build, and package
-
-```powershell
 .\scripts\dev.ps1
 .\scripts\test.ps1
 .\scripts\build.ps1
@@ -63,25 +68,9 @@ Run the following command in PowerShell from the repository root:
 - [`dev.ps1`](scripts/dev.ps1): run the Windows Tauri app in development mode
 - [`test.ps1`](scripts/test.ps1): run TypeScript type checking, DOM and state tests, and Rust unit tests
 - [`build.ps1`](scripts/build.ps1): build both production frontends and the Windows release executable
-- [`package.ps1`](scripts/package.ps1): build and test the project, then create the portable Windows executable and the Chrome Web Store ZIP under `artifacts`
+- [`package.ps1`](scripts/package.ps1): run the full checks, then create `artifacts\Markdown-Reader-Windows-x64.exe` and the developer-only Chrome ZIP
+- [`PRODUCT_HEALTH.md`](PRODUCT_HEALTH.md): current release state and verification record
 
-The generated files are:
+## License
 
-```text
-artifacts\markdown-reader-windows-0.1.0.exe
-artifacts\markdown-reader-chrome-0.1.0.zip
-```
-
-## Test the Chrome extension locally
-
-1. Open `chrome://extensions`.
-2. Enable **Developer mode**.
-3. Click **Load unpacked**.
-4. Select the `apps\extension\dist` directory from your local clone.
-5. Open a GitHub repository README or rendered `.md`/`.markdown` document and click the Markdown Reader toolbar icon.
-
-Publishing to the Chrome Web Store requires a separate publisher account, a final product name and icon, store descriptions and screenshots, and the required privacy disclosures. Store publication is an external process separate from building this repository.
-
-## Intentionally out of scope
-
-This project does not include accounts, servers, cloud sync, share links, mobile support, tabs, workspace search, automatic saving, live preview, file watching, or local image loading from Markdown documents.
+[MIT License](LICENSE)

@@ -5,7 +5,7 @@ $projectRoot = $tooling.ProjectRoot
 $version = (Get-Content (Join-Path $projectRoot "package.json") -Raw | ConvertFrom-Json).version
 $artifacts = Join-Path $projectRoot "artifacts"
 $desktopSource = Join-Path $projectRoot "apps\desktop\src-tauri\target\release\markdown-reader-desktop.exe"
-$desktopTarget = Join-Path $artifacts "markdown-reader-windows-$version.exe"
+$desktopTarget = Join-Path $artifacts "Markdown-Reader-Windows-x64.exe"
 $extensionDirectory = Join-Path $projectRoot "apps\extension\dist"
 $extensionTarget = Join-Path $artifacts "markdown-reader-chrome-$version.zip"
 
