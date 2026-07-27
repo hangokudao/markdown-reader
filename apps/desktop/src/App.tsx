@@ -11,11 +11,19 @@ import {
 } from "./backend";
 import {
   canLeaveDocument,
-  DISCARD_CHANGES_MESSAGE,
   isDocumentDirty,
   lineSeparatorFor,
 } from "./editSession";
+import { DocumentErrorBoundary } from "./DocumentErrorBoundary";
 import { runWithFolderSelectionLock } from "./folderSelectionLock";
+import {
+  getInitialLanguage,
+  isUiLanguage,
+  storeLanguage,
+  uiStrings,
+  type UiLanguage,
+  type UiStrings,
+} from "./i18n";
 import { SourceEditor } from "./SourceEditor";
 import styles from "./App.module.css";
 
@@ -23,11 +31,15 @@ type DirectoryStatus = "idle" | "loading" | "loaded" | "error";
 
 interface DirectoryState {
   entries: FileSystemEntry[];
-  error: string | null;
+  error: ErrorDetail | null;
   status: DirectoryStatus;
 }
 
-type DirectoryMap = Record<string, DirectoryState>;
+type DirectoryMap = Map<string, DirectoryState>;
+
+interface ErrorDetail {
+  message: string | null;
+}
 
 const emptyDirectoryState: DirectoryState = {
   entries: [],
@@ -35,10 +47,18 @@ const emptyDirectoryState: DirectoryState = {
   status: "idle",
 };
 
-function messageFromError(error: unknown): string {
-  if (typeof error === "string") return error;
-  if (error instanceof Error) return error.message;
-  return "알 수 없는 오류가 발생했습니다.";
+function errorDetail(error: unknown): ErrorDetail {
+  if (typeof error === "string") return { message: error };
+  if (error instanceof Error) return { message: error.message };
+  return { message: null };
+}
+
+function localizedError(
+  prefix: string,
+  error: ErrorDetail,
+  unknownError: string,
+): string {
+  return `${prefix}: ${error.message ?? unknownError}`;
 }
 
 interface TreeProps {
@@ -47,6 +67,7 @@ interface TreeProps {
   onToggleDirectory: (relativePath: string) => void;
   openDirectories: ReadonlySet<string>;
   selectedFile: string | null;
+  strings: UiStrings;
 }
 
 function FileTree({
@@ -55,27 +76,30 @@ function FileTree({
   onToggleDirectory,
   openDirectories,
   selectedFile,
+  strings,
 }: TreeProps): ReactNode {
-  const rootState = directories[""] ?? emptyDirectoryState;
+  const rootState = directories.get("") ?? emptyDirectoryState;
 
   if (rootState.status === "loading") {
-    return <p className={styles.treeStatus}>폴더를 읽는 중…</p>;
+    return <p className={styles.treeStatus}>{strings.folderLoading}</p>;
   }
 
   if (rootState.status === "error") {
     return (
       <p className={styles.treeError} role="alert">
-        {rootState.error}
+        {rootState.error
+          ? localizedError(
+              strings.folderReadErrorPrefix,
+              rootState.error,
+              strings.unknownError,
+            )
+          : strings.unknownError}
       </p>
     );
   }
 
   if (rootState.status === "loaded" && rootState.entries.length === 0) {
-    return (
-      <p className={styles.treeStatus}>
-        이 폴더에 Markdown 파일이나 하위 폴더가 없습니다.
-      </p>
-    );
+    return <p className={styles.treeStatus}>{strings.folderEmpty}</p>;
   }
 
   return (
@@ -90,6 +114,7 @@ function FileTree({
           onToggleDirectory={onToggleDirectory}
           openDirectories={openDirectories}
           selectedFile={selectedFile}
+          strings={strings}
         />
       ))}
     </ul>
@@ -109,6 +134,7 @@ function TreeEntry({
   onToggleDirectory,
   openDirectories,
   selectedFile,
+  strings,
 }: TreeEntryProps): ReactNode {
   const paddingLeft = `${0.75 + level * 1.1}rem`;
 
@@ -133,7 +159,8 @@ function TreeEntry({
   }
 
   const isOpen = openDirectories.has(entry.relativePath);
-  const directory = directories[entry.relativePath] ?? emptyDirectoryState;
+  const directory =
+    directories.get(entry.relativePath) ?? emptyDirectoryState;
 
   return (
     <li>
@@ -153,15 +180,23 @@ function TreeEntry({
       {isOpen ? (
         <ul className={styles.treeGroup}>
           {directory.status === "loading" ? (
-            <li className={styles.nestedStatus}>읽는 중…</li>
+            <li className={styles.nestedStatus}>
+              {strings.directoryLoading}
+            </li>
           ) : null}
           {directory.status === "error" ? (
             <li className={styles.nestedError} role="alert">
-              {directory.error}
+              {directory.error
+                ? localizedError(
+                    strings.folderReadErrorPrefix,
+                    directory.error,
+                    strings.unknownError,
+                  )
+                : strings.unknownError}
             </li>
           ) : null}
           {directory.status === "loaded" && directory.entries.length === 0 ? (
-            <li className={styles.nestedStatus}>비어 있음</li>
+            <li className={styles.nestedStatus}>{strings.directoryEmpty}</li>
           ) : null}
           {directory.entries.map((child) => (
             <TreeEntry
@@ -173,6 +208,7 @@ function TreeEntry({
               onToggleDirectory={onToggleDirectory}
               openDirectories={openDirectories}
               selectedFile={selectedFile}
+              strings={strings}
             />
           ))}
         </ul>
@@ -182,8 +218,11 @@ function TreeEntry({
 }
 
 export function App(): ReactNode {
+  const [language, setLanguage] = useState<UiLanguage>(getInitialLanguage);
   const [root, setRootInfo] = useState<RootInfo | null>(null);
-  const [directories, setDirectories] = useState<DirectoryMap>({});
+  const [directories, setDirectories] = useState<DirectoryMap>(
+    () => new Map(),
+  );
   const [openDirectories, setOpenDirectories] = useState<Set<string>>(
     new Set(),
   );
@@ -191,23 +230,36 @@ export function App(): ReactNode {
   const [savedMarkdown, setSavedMarkdown] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [revision, setRevision] = useState<string | null>(null);
-  const [mode, setMode] = useState<"read" | "source">("read");
-  const [documentError, setDocumentError] = useState<string | null>(null);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [mode, setMode] = useState<"view" | "edit">("view");
+  const [documentError, setDocumentError] = useState<ErrorDetail | null>(null);
+  const [saveError, setSaveError] = useState<ErrorDetail | null>(null);
   const [isDocumentLoading, setIsDocumentLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isFolderChoosing, setIsFolderChoosing] = useState(false);
-  const [folderError, setFolderError] = useState<string | null>(null);
+  const [folderError, setFolderError] = useState<ErrorDetail | null>(null);
+  const [closeGuardError, setCloseGuardError] = useState<ErrorDetail | null>(
+    null,
+  );
+  const [closeGuardReady, setCloseGuardReady] = useState(false);
+  const [sourceEditorAttempt, setSourceEditorAttempt] = useState(0);
   const rootGeneration = useRef(0);
   const documentRequest = useRef(0);
   const folderSelectionLock = useRef({ current: false });
   const documentTransition = useRef(false);
   const saving = useRef(false);
+  const strings = uiStrings[language];
+  const discardMessage = useRef(strings.discardChangesConfirmation);
+  discardMessage.current = strings.discardChangesConfirmation;
   const dirty = isDocumentDirty(savedMarkdown, draft);
   const canEdit =
     savedMarkdown !== null && lineSeparatorFor(savedMarkdown) !== null;
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    storeLanguage(language);
+  }, [language]);
 
   useEffect(() => {
     let disposed = false;
@@ -221,20 +273,23 @@ export function App(): ReactNode {
         }
         if (
           dirtyRef.current &&
-          !window.confirm(DISCARD_CHANGES_MESSAGE)
+          !window.confirm(discardMessage.current)
         ) {
           event.preventDefault();
         }
       })
       .then((stopListening) => {
         if (disposed) stopListening();
-        else unlisten = stopListening;
+        else {
+          unlisten = stopListening;
+          setCloseGuardReady(true);
+          setCloseGuardError(null);
+        }
       })
       .catch((error: unknown) => {
         if (!disposed) {
-          setFolderError(
-            `창 닫기 보호를 시작할 수 없습니다: ${messageFromError(error)}`,
-          );
+          setCloseGuardReady(false);
+          setCloseGuardError(errorDetail(error));
         }
       });
 
@@ -246,7 +301,7 @@ export function App(): ReactNode {
 
   function confirmLeavingDocument(): boolean {
     return canLeaveDocument(dirty, () =>
-      window.confirm(DISCARD_CHANGES_MESSAGE),
+      window.confirm(strings.discardChangesConfirmation),
     );
   }
 
@@ -255,34 +310,37 @@ export function App(): ReactNode {
     relativePath: string,
     generation: number,
   ): Promise<void> {
-    setDirectories((current) => ({
-      ...current,
-      [relativePath]: {
-        entries: current[relativePath]?.entries ?? [],
+    setDirectories((current) => {
+      const next = new Map(current);
+      next.set(relativePath, {
+        entries: current.get(relativePath)?.entries ?? [],
         error: null,
         status: "loading",
-      },
-    }));
+      });
+      return next;
+    });
 
     try {
       const entries = await listDirectory(rootId, relativePath);
       if (generation !== rootGeneration.current) return;
 
-      setDirectories((current) => ({
-        ...current,
-        [relativePath]: { entries, error: null, status: "loaded" },
-      }));
+      setDirectories((current) => {
+        const next = new Map(current);
+        next.set(relativePath, { entries, error: null, status: "loaded" });
+        return next;
+      });
     } catch (error) {
       if (generation !== rootGeneration.current) return;
 
-      setDirectories((current) => ({
-        ...current,
-        [relativePath]: {
+      setDirectories((current) => {
+        const next = new Map(current);
+        next.set(relativePath, {
           entries: [],
-          error: messageFromError(error),
+          error: errorDetail(error),
           status: "error",
-        },
-      }));
+        });
+        return next;
+      });
     }
   }
 
@@ -312,13 +370,14 @@ export function App(): ReactNode {
 
         documentRequest.current += 1;
         setRootInfo(nextRoot);
-        setDirectories({});
+        setDirectories(new Map());
         setOpenDirectories(new Set());
         setSelectedFile(null);
         setSavedMarkdown(null);
         setDraft("");
         setRevision(null);
-        setMode("read");
+        setMode("view");
+        setSourceEditorAttempt(0);
         setDocumentError(null);
         setSaveError(null);
         setIsDocumentLoading(false);
@@ -327,7 +386,7 @@ export function App(): ReactNode {
         transitionReleased = true;
         void loadDirectory(nextRoot.rootId, "", generation);
       } catch (error) {
-        setFolderError(messageFromError(error));
+        setFolderError(errorDetail(error));
       } finally {
         if (!transitionReleased) {
           documentTransition.current = false;
@@ -348,8 +407,13 @@ export function App(): ReactNode {
       return next;
     });
 
-    const directory = directories[relativePath];
-    if (!isOpen && (directory === undefined || directory.status === "idle")) {
+    const directory = directories.get(relativePath);
+    if (
+      !isOpen &&
+      (directory === undefined ||
+        directory.status === "idle" ||
+        directory.status === "error")
+    ) {
       void loadDirectory(root.rootId, relativePath, rootGeneration.current);
     }
   }
@@ -370,7 +434,8 @@ export function App(): ReactNode {
     setSavedMarkdown(null);
     setDraft("");
     setRevision(null);
-    setMode("read");
+    setMode("view");
+    setSourceEditorAttempt(0);
     setDocumentError(null);
     setSaveError(null);
     setIsDocumentLoading(true);
@@ -383,7 +448,7 @@ export function App(): ReactNode {
       setRevision(document.revision);
     } catch (error) {
       if (request !== documentRequest.current) return;
-      setDocumentError(messageFromError(error));
+      setDocumentError(errorDetail(error));
     } finally {
       if (request === documentRequest.current) {
         setIsDocumentLoading(false);
@@ -418,7 +483,7 @@ export function App(): ReactNode {
       setRevision(result.revision);
     } catch (error) {
       if (request !== documentRequest.current || path !== selectedFile) return;
-      setSaveError(messageFromError(error));
+      setSaveError(errorDetail(error));
     } finally {
       saving.current = false;
       if (request === documentRequest.current && path === selectedFile) {
@@ -442,57 +507,108 @@ export function App(): ReactNode {
     return () => window.removeEventListener("keydown", handleSaveShortcut);
   });
 
+  const folderErrorText = folderError
+    ? localizedError(
+        strings.chooseFolderErrorPrefix,
+        folderError,
+        strings.unknownError,
+      )
+    : null;
+  const closeGuardErrorText = closeGuardError
+    ? localizedError(
+        strings.closeGuardErrorPrefix,
+        closeGuardError,
+        strings.unknownError,
+      )
+    : null;
+  const editDisabledDescription = !closeGuardReady
+    ? strings.closeGuardEditDisabledTitle
+    : canEdit
+      ? null
+      : strings.mixedLineEndingsTitle;
+  const editDescriptionId = !closeGuardReady
+    ? "close-guard-description"
+    : canEdit
+      ? undefined
+      : "mixed-line-endings-description";
+
   return (
     <main className={styles.appShell}>
       <aside className={styles.sidebar}>
         <header className={styles.sidebarHeader}>
           <div className={styles.rootSummary}>
             <strong className={styles.rootName}>
-              {root?.name ?? "폴더를 선택하세요"}
+              {root?.name ?? strings.selectFolderPrompt}
             </strong>
             {root ? (
               <span className={styles.rootPath} title={root.displayPath}>
                 {root.displayPath}
               </span>
             ) : (
-              <span className={styles.rootPath}>
-                .md와 .markdown 파일만 표시합니다.
-              </span>
+              <span className={styles.rootPath}>{strings.markdownFilesOnly}</span>
             )}
           </div>
-          <button
-            aria-busy={isFolderChoosing || undefined}
-            className={styles.folderButton}
-            disabled={isFolderChoosing || isSaving || isDocumentLoading}
-            onClick={() => void chooseFolder()}
-            type="button"
-          >
-            {isFolderChoosing ? "선택 중…" : "폴더 선택"}
-          </button>
-          {folderError ? (
+          <div className={styles.sidebarControls}>
+            <button
+              aria-busy={isFolderChoosing || undefined}
+              className={styles.folderButton}
+              disabled={isFolderChoosing || isSaving || isDocumentLoading}
+              onClick={() => void chooseFolder()}
+              type="button"
+            >
+              {isFolderChoosing ? strings.choosingFolder : strings.chooseFolder}
+            </button>
+            <label className={styles.languageControl}>
+              <span className={styles.visuallyHidden}>
+                {strings.languageLabel}
+              </span>
+              <select
+                aria-label={strings.languageLabel}
+                className={styles.languageSelect}
+                onChange={(event) => {
+                  const nextLanguage = event.currentTarget.value;
+                  if (isUiLanguage(nextLanguage)) setLanguage(nextLanguage);
+                }}
+                title={strings.languageTitle}
+                value={language}
+              >
+                <option lang="ko" value="ko">
+                  한국어
+                </option>
+                <option lang="en" value="en">
+                  English
+                </option>
+              </select>
+            </label>
+          </div>
+          {folderErrorText ? (
             <p className={styles.folderError} role="alert">
-              {folderError}
+              {folderErrorText}
+            </p>
+          ) : null}
+          {closeGuardErrorText ? (
+            <p className={styles.folderError} role="alert">
+              {closeGuardErrorText}
             </p>
           ) : null}
         </header>
 
         <nav
-          aria-label="Markdown 파일"
+          aria-label={strings.fileNavigationLabel}
           className={styles.fileNavigation}
           inert={isFolderChoosing ? true : undefined}
         >
-          {root !== null || directories[""]?.status === "error" ? (
+          {root !== null || directories.get("")?.status === "error" ? (
             <FileTree
               directories={directories}
               onFileOpen={(relativePath) => void openFile(relativePath)}
               onToggleDirectory={toggleDirectory}
               openDirectories={openDirectories}
               selectedFile={selectedFile}
+              strings={strings}
             />
           ) : (
-            <p className={styles.treeStatus}>
-              위 버튼으로 읽을 폴더를 선택하세요.
-            </p>
+            <p className={styles.treeStatus}>{strings.chooseFolderInstruction}</p>
           )}
         </nav>
       </aside>
@@ -504,99 +620,151 @@ export function App(): ReactNode {
       >
         {savedMarkdown !== null ? (
           <header className={styles.documentBar}>
-            <div className={styles.modeSwitch} aria-label="보기 방식">
+            <div
+              aria-label={strings.modeGroupLabel}
+              className={styles.modeSwitch}
+              role="group"
+            >
               <button
-                aria-pressed={mode === "read"}
+                aria-pressed={mode === "view"}
                 className={styles.modeButton}
                 disabled={isFolderChoosing}
-                onClick={() => setMode("read")}
+                onClick={() => setMode("view")}
                 type="button"
               >
-                읽기
+                {strings.viewMode}
               </button>
               <button
-                aria-pressed={mode === "source"}
+                aria-describedby={editDescriptionId}
+                aria-pressed={mode === "edit"}
                 className={styles.modeButton}
-                disabled={isFolderChoosing || !canEdit}
-                onClick={() => setMode("source")}
-                title={
-                  canEdit
-                    ? undefined
-                    : "줄바꿈 형식이 섞인 문서는 원본 보존을 위해 읽기만 지원합니다."
-                }
+                disabled={isFolderChoosing || !canEdit || !closeGuardReady}
+                onClick={() => setMode("edit")}
+                title={editDisabledDescription ?? undefined}
                 type="button"
               >
-                소스
+                {strings.editMode}
               </button>
+              {editDisabledDescription ? (
+                <span
+                  className={styles.visuallyHidden}
+                  id={editDescriptionId}
+                >
+                  {editDisabledDescription}
+                </span>
+              ) : null}
             </div>
             <span className={styles.documentName} title={selectedFile ?? ""}>
               {selectedFile}
-              {dirty ? <span aria-label="저장하지 않음"> •</span> : null}
+              {dirty ? (
+                <span aria-label={strings.unsavedChangesLabel}> •</span>
+              ) : null}
             </span>
             <button
               className={styles.saveButton}
               disabled={!dirty || isSaving || isFolderChoosing}
               onClick={() => void saveDocument()}
-              title="저장 (Ctrl+S)"
+              title={strings.saveTitle}
               type="button"
             >
-              {isSaving ? "저장 중…" : "저장"}
+              {isSaving ? strings.saving : strings.save}
             </button>
           </header>
         ) : null}
 
         {saveError ? (
           <div className={styles.saveError} role="alert">
-            {saveError}
+            {localizedError(
+              strings.documentSaveErrorPrefix,
+              saveError,
+              strings.unknownError,
+            )}
           </div>
         ) : null}
 
-        {savedMarkdown !== null && canEdit ? (
-          <div
-            className={styles.sourcePane}
-            hidden={mode !== "source"}
-          >
-            <SourceEditor
-              initialValue={draft}
-              isVisible={mode === "source"}
-              key={selectedFile}
-              onChange={(value) => {
-                setDraft(value);
-                setSaveError(null);
-              }}
-              readOnly={isFolderChoosing}
-            />
+        {savedMarkdown !== null && canEdit && closeGuardReady ? (
+          <div className={styles.sourcePane} hidden={mode !== "edit"}>
+            <DocumentErrorBoundary
+              fallback={
+                <div className={styles.readerPane}>
+                  <p className={styles.readerError} role="alert">
+                    {strings.sourceEditorError}
+                  </p>
+                  <button
+                    className={styles.modeButton}
+                    onClick={() =>
+                      setSourceEditorAttempt((current) => current + 1)
+                    }
+                    type="button"
+                  >
+                    {strings.sourceEditorRetry}
+                  </button>
+                </div>
+              }
+              key={`${selectedFile}:${sourceEditorAttempt}`}
+            >
+              <SourceEditor
+                ariaLabel={strings.sourceEditorLabel}
+                formattingLabels={{
+                  bold: strings.formatBold,
+                  bulletedList: strings.formatBulletedList,
+                  heading: strings.formatHeading,
+                  italic: strings.formatItalic,
+                  numberedList: strings.formatNumberedList,
+                  quote: strings.formatQuote,
+                  toolbar: strings.formatToolbarLabel,
+                }}
+                initialValue={draft}
+                isVisible={mode === "edit"}
+                onChange={(value) => {
+                  setDraft(value);
+                  setSaveError(null);
+                }}
+                readOnly={isFolderChoosing}
+              />
+            </DocumentErrorBoundary>
           </div>
         ) : null}
 
         <div
           className={styles.readerPane}
-          hidden={mode === "source" && savedMarkdown !== null}
+          hidden={mode === "edit" && savedMarkdown !== null}
         >
-            {isDocumentLoading ? (
-              <p className={styles.readerStatus}>문서를 읽는 중…</p>
-            ) : null}
-            {documentError ? (
-              <p className={styles.readerError} role="alert">
-                {documentError}
-              </p>
-            ) : null}
-            {!isDocumentLoading &&
-            documentError === null &&
-            savedMarkdown === null ? (
-              <div className={styles.emptyReader}>
-                <h1>Markdown Reader</h1>
-                <p>
-                  왼쪽에서 Markdown 파일을 선택하면 이 영역에 읽기 화면이
-                  표시됩니다.
+          {isDocumentLoading ? (
+            <p className={styles.readerStatus}>{strings.documentLoading}</p>
+          ) : null}
+          {documentError ? (
+            <p className={styles.readerError} role="alert">
+              {localizedError(
+                strings.documentReadErrorPrefix,
+                documentError,
+                strings.unknownError,
+              )}
+            </p>
+          ) : null}
+          {!isDocumentLoading &&
+          documentError === null &&
+          savedMarkdown === null ? (
+            <div className={styles.emptyReader}>
+              <h1>Markdown Reader</h1>
+              <p>{strings.emptyDocumentDescription}</p>
+            </div>
+          ) : null}
+          {!isDocumentLoading &&
+          documentError === null &&
+          savedMarkdown !== null &&
+          mode === "view" ? (
+            <DocumentErrorBoundary
+              fallback={
+                <p className={styles.readerError} role="alert">
+                  {strings.documentRenderError}
                 </p>
-              </div>
-            ) : null}
-            {!isDocumentLoading &&
-            documentError === null &&
-            savedMarkdown !== null ? (
-              <MarkdownReader markdown={draft} />
-            ) : null}
+              }
+              key={selectedFile}
+            >
+              <MarkdownReader locale={language} markdown={draft} />
+            </DocumentErrorBoundary>
+          ) : null}
         </div>
       </section>
     </main>
