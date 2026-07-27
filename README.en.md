@@ -10,7 +10,8 @@ A local, read-first tool for developers who want to read long README files and t
 
 - Browse only `.md` and `.markdown` files in a selected folder
 - Validate folder selection and file boundaries inside the Windows app so the web interface cannot pass arbitrary absolute paths
-- Switch explicitly between a read-first Reader mode and a Source mode
+- Switch explicitly between a read-first View mode and an Edit mode
+- Use Heading, Bold, Italic, Bulleted list, Numbered list, and Quote formatting buttons in Edit mode
 - Save only with the Save button or `Ctrl+S`; there is no automatic saving
 - Detect changes made by another program instead of silently overwriting them
 - Preserve CRLF, LF, and CR line endings; documents with mixed line endings are opened as read-only to prevent silent changes
