@@ -191,7 +191,7 @@ describe("App file switching", () => {
 
     await clickButton("폴더 선택");
     await clickButton("Mfirst.md");
-    expect(host.textContent).toContain("개발자가 로컬의 긴 README");
+    expect(host.textContent).toContain("로컬 Markdown 문서를 편안하게 읽고");
 
     await clickButton("Msecond.md");
 
