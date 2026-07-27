@@ -457,7 +457,20 @@ fn finalize_replacement(
             "교체 전 원본 백업을 검증하지 못했습니다.",
         );
     };
-    if revision(&backup_bytes) == expected_revision {
+    if revision(&backup_bytes) != expected_revision {
+        return rollback_conflicting_replacement(
+            target,
+            backup,
+            draft_bytes,
+            "저장 직전에 파일이 외부에서 변경되었습니다.",
+        );
+    }
+
+    let draft_revision = revision(draft_bytes);
+    if fs::read(target)
+        .ok()
+        .is_some_and(|bytes| revision(&bytes) == draft_revision)
+    {
         return Ok(());
     }
 
@@ -465,7 +478,7 @@ fn finalize_replacement(
         target,
         backup,
         draft_bytes,
-        "저장 직전에 파일이 외부에서 변경되었습니다.",
+        "파일 교체 후 대상이 다시 변경되어 저장 성공을 확인할 수 없습니다.",
     )
 }
 
@@ -894,6 +907,41 @@ mod tests {
         assert!(fs::read_dir(&tree.base).unwrap().any(|entry| {
             let path = entry.unwrap().path();
             path != target && fs::read_to_string(path).ok().as_deref() == Some("draft")
+        }));
+    }
+
+    #[test]
+    fn rejects_a_changed_target_even_when_the_backup_matches() {
+        let tree = TempTree::new();
+        let target = tree.base.join("README.md");
+        let backup_path = tree.base.join("backup.md");
+        fs::write(&target, "external-after-replacement")
+            .expect("failed to create changed target");
+        fs::write(&backup_path, "original").expect("failed to create backup");
+        let mut backup = PendingTempFile {
+            path: backup_path.clone(),
+            keep: false,
+        };
+
+        let error = finalize_replacement(
+            &target,
+            &mut backup,
+            &revision(b"original"),
+            b"app-draft",
+        )
+        .expect_err("a changed replacement target must not be reported as saved");
+
+        assert!(error.contains("저장 성공을 확인할 수 없습니다"));
+        assert_eq!(
+            fs::read_to_string(&target).unwrap(),
+            "external-after-replacement"
+        );
+        assert_eq!(fs::read_to_string(&backup_path).unwrap(), "original");
+        assert!(fs::read_dir(&tree.base).unwrap().any(|entry| {
+            let path = entry.unwrap().path();
+            path != target
+                && path != backup_path
+                && fs::read_to_string(path).ok().as_deref() == Some("app-draft")
         }));
     }
 

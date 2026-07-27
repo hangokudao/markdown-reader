@@ -52,11 +52,35 @@
   cursor: pointer;
   font: inherit;
   font-size: 0.82rem;
-  margin-top: 0.85rem;
   padding: 0.42rem 0.7rem;
 }
 
-.folderButton:hover {
+.sidebarControls {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  margin-top: 0.85rem;
+}
+
+.languageControl {
+  flex: 0 0 auto;
+}
+
+.languageSelect {
+  background: var(--button-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  min-height: 2rem;
+  padding: 0.28rem 1.6rem 0.28rem 0.5rem;
+}
+
+.folderButton:hover,
+.languageSelect:hover {
   background: var(--button-hover);
 }
 
@@ -73,11 +97,25 @@
 }
 
 .folderButton:focus-visible,
+.languageSelect:focus-visible,
 .treeButton:focus-visible,
 .modeButton:focus-visible,
+.formatButton:focus-visible,
 .saveButton:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -2px;
+}
+
+.visuallyHidden {
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .fileNavigation {
@@ -261,6 +299,47 @@
   min-width: 0;
   overflow: auto;
   padding: 3rem clamp(2rem, 6vw, 6rem) 5rem;
+}
+
+.sourceEditorShell {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.formatToolbar {
+  align-items: center;
+  background: var(--sidebar-surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.45rem 0.75rem;
+}
+
+.formatButton {
+  background: var(--button-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.76rem;
+  min-height: 1.85rem;
+  padding: 0.25rem 0.55rem;
+  white-space: nowrap;
+}
+
+.formatButton:hover:not(:disabled) {
+  background: var(--button-hover);
+}
+
+.formatButton:disabled {
+  cursor: default;
+  opacity: 0.5;
 }
 
 .sourceEditor {

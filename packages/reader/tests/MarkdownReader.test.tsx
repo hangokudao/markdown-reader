@@ -32,5 +32,27 @@ describe("MarkdownReader", () => {
     expect(html).toContain("[이미지: 원격 이미지]");
     expect(html).toMatch(/href=\"#user-content-fn-note\"/);
   });
-});
 
+  it("renders hard line breaks and thematic breaks", () => {
+    const html = renderToStaticMarkup(
+      <MarkdownReader markdown={"첫째 줄  \n둘째 줄\n\n---"} />,
+    );
+
+    expect(html).toContain("<br/>");
+    expect(html).toContain("<hr/>");
+  });
+
+  it("localizes reader labels, disabled links, images, and footnotes", () => {
+    const html = renderToStaticMarkup(
+      <MarkdownReader locale="en" markdown={fixture} />,
+    );
+
+    expect(html).toContain('aria-label="Markdown document"');
+    expect(html).toContain(
+      'title="Opening links is not supported in this version."',
+    );
+    expect(html).toContain("[Image: 원격 이미지]");
+    expect(html).toContain("Footnotes");
+    expect(html).toContain("Back to content");
+  });
+});

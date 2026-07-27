@@ -11,6 +11,7 @@ import type {
   Root,
   RootContent,
 } from "hast";
+import { readerStrings, type ReaderLocale } from "./localization";
 import { parseMarkdown } from "./parseMarkdown";
 import styles from "./reader.module.css";
 
@@ -44,11 +45,14 @@ const allowedTags = new Set([
   "ul",
 ]);
 
+const tableStructureTags = new Set(["table", "thead", "tbody", "tr"]);
+
 type SafeProperties = Record<string, string | number | boolean | undefined>;
 
 export interface MarkdownReaderProps {
   markdown: string;
   className?: string;
+  locale?: ReaderLocale;
 }
 
 function stringProperty(value: Properties[string]): string | undefined {
@@ -106,15 +110,20 @@ function safeProperties(properties: Properties): SafeProperties {
 function renderChildren(
   children: readonly (ElementContent | RootContent)[],
   keyPrefix: string,
+  locale: ReaderLocale,
 ): ReactNode[] {
   return children.map((child, index) =>
-    renderNode(child, `${keyPrefix}-${index}`),
+    renderNode(child, `${keyPrefix}-${index}`, locale),
   );
 }
 
-function renderLink(element: HastElement, key: string): ReactNode {
+function renderLink(
+  element: HastElement,
+  key: string,
+  locale: ReaderLocale,
+): ReactNode {
   const href = stringProperty(element.properties.href);
-  const children = renderChildren(element.children, key);
+  const children = renderChildren(element.children, key, locale);
   const properties = safeProperties(element.properties);
 
   if (href?.startsWith("#")) {
@@ -130,15 +139,22 @@ function renderLink(element: HastElement, key: string): ReactNode {
     {
       className,
       key,
-      title: "링크 이동은 이번 버전에서 지원하지 않습니다.",
+      title: readerStrings[locale].linkDisabledTitle,
     },
     children,
   );
 }
 
-function renderImage(element: HastElement, key: string): ReactNode {
+function renderImage(
+  element: HastElement,
+  key: string,
+  locale: ReaderLocale,
+): ReactNode {
   const alt = stringProperty(element.properties.alt)?.trim();
-  const label = alt ? `이미지: ${alt}` : "이미지";
+  const strings = readerStrings[locale];
+  const label = alt
+    ? `${strings.imageWithAltPrefix}: ${alt}`
+    : strings.imageLabel;
 
   return createElement(
     "span",
@@ -166,36 +182,56 @@ function renderInput(element: HastElement, key: string): ReactNode {
   });
 }
 
-function renderElement(element: HastElement, key: string): ReactNode {
-  if (element.tagName === "a") return renderLink(element, key);
-  if (element.tagName === "img") return renderImage(element, key);
+function renderElement(
+  element: HastElement,
+  key: string,
+  locale: ReaderLocale,
+): ReactNode {
+  if (element.tagName === "a") return renderLink(element, key, locale);
+  if (element.tagName === "img") return renderImage(element, key, locale);
   if (element.tagName === "input") return renderInput(element, key);
+  if (element.tagName === "br" || element.tagName === "hr") {
+    return createElement(element.tagName, {
+      ...safeProperties(element.properties),
+      key,
+    });
+  }
 
   if (!allowedTags.has(element.tagName)) {
     return createElement(
       Fragment,
       { key },
-      renderChildren(element.children, key),
+      renderChildren(element.children, key, locale),
     );
   }
+
+  const children = tableStructureTags.has(element.tagName)
+    ? element.children.filter(
+        (child) => child.type !== "text" || child.value.trim() !== "",
+      )
+    : element.children;
 
   return createElement(
     element.tagName,
     { ...safeProperties(element.properties), key },
-    renderChildren(element.children, key),
+    renderChildren(children, key, locale),
   );
 }
 
-function renderNode(node: RootContent | Root, key: string): ReactNode {
+function renderNode(
+  node: RootContent | Root,
+  key: string,
+  locale: ReaderLocale,
+): ReactNode {
   switch (node.type) {
     case "root":
       return createElement(
         Fragment,
         { key },
-        renderChildren(node.children, key),
+        renderChildren(node.children, key, locale),
       );
     case "element":
-      return renderElement(node, key);
+      return renderElement(node, key, locale);
     case "text":
       return node.value;
     case "comment":
@@ -209,14 +245,20 @@ function renderNode(node: RootContent | Root, key: string): ReactNode {
 export function MarkdownReader({
   markdown,
   className,
+  locale = "ko",
 }: MarkdownReaderProps): ReactNode {
-  const document = useMemo(() => parseMarkdown(markdown), [markdown]);
+  const document = useMemo(
+    () => parseMarkdown(markdown, locale),
+    [locale, markdown],
+  );
   const articleClassName = [styles.reader, className].filter(Boolean).join(" ");
 
   return (
-    <article aria-label="Markdown 문서" className={articleClassName}>
-      {renderNode(document, "document")}
+    <article
+      aria-label={readerStrings[locale].documentLabel}
+      className={articleClassName}
+    >
+      {renderNode(document, "document", locale)}
     </article>
   );
 }
-
